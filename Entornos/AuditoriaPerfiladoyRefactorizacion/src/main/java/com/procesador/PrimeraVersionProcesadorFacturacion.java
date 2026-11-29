@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
 
-public class ProcesadorFacturacionOptm {
+public class PrimeraVersionProcesadorFacturacion {
 
     private static final double DESCUENTO_VIP = 0.15;
     private static final double UMBRAL_IMPORTE = 100.0;

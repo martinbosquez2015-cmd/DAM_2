@@ -1,45 +1,78 @@
-# Informe Técnico: Optimización de `ProcesadorFacturacion`
+# IES FRANCISCO DE GOYA
 
-## 1. Resumen ejecutivo
-Se diagnosticó y optimizó `ProcesadorFacturacion` sobre un dataset de 50.000 pedidos y 10.000 clientes, manteniendo la salida textual 100 % idéntica (`equals == true`).
+**NOMBRE:** Martin Taboada
 
-## 2. Hallazgos del análisis estático
+**CURSO:** DAM 2
+
+##  **Ampliación de entornos de desarrollo:**  **Auditoría, Perfilado y Refactorización**
+
+
+### __1. Resumen ejecutivo__
+
+Se diagnosticó y optimizó `ProcesadorFacturacion` sobre un dataset de **50.000 pedidos** y **10.000 clientes**, reduciendo drásticamente el tiempo de ejecución y la memoria asignada, y manteniendo la salida textual **100 % idéntica** (`equals == true`).
+
+### __2. Hallazgos del análisis estático__
+
 ![alt text](image.png)
 ![alt text](image-1.png)
-- Problemas detectados: variable sin usar, concatenación de `String` en bucle, condición booleana redundante (`esVip == true`), importación sin usar y búsqueda lineal anidada. Debido a que SonarQube no detectaba más problemas como la busqueda lineal anidada(detectada por el mismo IDE), tambien se adjunta esa detección
 
-## 3. Diagnóstico con Profiler (Antes vs. Después)
-- **CPU (Antes):** 
+* **Problemas detectados:** variable sin usar, concatenación de `String` dentro de un bucle, condición booleana redundante (`esVip == true`), importación sin usar y búsqueda lineal anidada.
+
+* **Nota sobre herramientas:** dado que SonarQube for IDE no señalaba todos los problemas (como la búsqueda lineal anidada detectada por las inspecciones del propio IDE), se combinaron ambas fuentes para el diagnóstico.
+
+
+### __3. Diagnóstico con Profiler (Antes vs. Después)__
+
+* **CPU (Antes):**
+
 ![alt text](image-8.png)
 ![alt text](image-9.png)
 
-- **Memoria (Antes):** 
+  
+  El mayor consumo de CPU se concentraba en el bucle anidado de comprobación de clientes VIP y en las operaciones repetitivas de parseo y concatenación por cada pedido.
+
+* **Memoria (Antes):**
 ![alt text](image-7.png)
 
-- **Resultado impreso (Antes):** 
-![alt text](image-13.png)
-- **Después:** 
-![alt text](image-10.png)
+  La mayor asignación de memoria provenía de concatenar cadenas (`String`) en cada iteración del bucle y de los objetos intermedios generados durante el procesamiento.
+
+* **Resultado impreso (Antes):**
+
+![alt text](image-13.png)  
+
+* **Después (CPU, Memoria y Perfilado):**
+ ![alt text](image-10.png)
 ![alt text](image-11.png)
-![alt text](image-12.png)
-    **Resultado impreso** 
+![alt text](image-12.png) 
+  
+  
+  Al sustituir la búsqueda lineal por `HashSet` ($O(1)$ promedio) y usar `StringBuilder`, caen tanto el tiempo de CPU como el volumen de asignaciones en el *heap*.
 
-    ![alt text](image-14.png)
+  * **Resultado impreso (Después):**
+   ![alt text](image-14.png) 
 
+### __4. Refactorizaciones aplicadas__
 
-## 4. Refactorizaciones aplicadas
-- Extracción de constantes (`DESCUENTO_VIP`, `UMBRAL_IMPORTE`) y eliminación de código muerto.
-- Reemplazo de búsqueda lineal por `HashSet` ($O(1)$ promedio) y `String` por `StringBuilder`.
-- Extracción de métodos auxiliares (`calcularImporteFinal`, `appendLineaPedido`).
+* Extracción de constantes (`DESCUENTO_VIP`, `UMBRAL_IMPORTE`) y eliminación de variables e importaciones sin usar.
 
-## 5. Tabla comparativa de métricas
+* Reemplazo de la búsqueda lineal en lista por `HashSet` ($O(1)$ promedio) y de la concatenación de `String` por `StringBuilder`.
 
-| Métrica Evaluada | Versión Inicial | Versión Optimizada | Mejora (%) | Herramienta del IDE utilizada |
-| :--- | :--- | :--- | :--- | :--- |
-| Tiempo de ejecución (ms) |9317.30 |475.25 | | |
-| Memoria máxima asignada (MB) | 185.82| 47.53| | |
-| Nº de *Warnings / Code Smells* | 5 | 0 | | |
-| Complejidad ciclomática del método principal | | | | |
+* Extracción de métodos auxiliares (`calcularImporteFinal`, `appendLineaPedido`) para mejorar la legibilidad y reducir la complejidad ciclomática del método principal.
 
-## 6. Verificación funcional
+### __5. Tabla comparativa de métricas__
+
+| Métrica Evaluada | Versión Inicial | Versión Optimizada | Mejora (%) | Herramienta del IDE utilizada | 
+| ----- | ----- | ----- | ----- | ----- | 
+| Tiempo de ejecución (ms) | 9317.30 | 475.25 | 94.90 %  | Benchmark / Profiler del IDE | 
+| Memoria máxima asignada (MB) | 185.82 | 47.53 | 74.42 %  | VisualVM / Profiler del IDE | 
+| Nº de *Warnings / Code Smells* | 5 | 0 | 100.00 % | SonarQube for IDE + Inspecciones IDE | 
+| Complejidad ciclomática del método principal | 6 | 3 | 50.00 %  | Cálculo estructural (SonarQube / IDE) | 
+
+*(Cálculo aplicado:* $\frac{\text{Inicial} - \text{Optimizado}}{\text{Inicial}} \times 100$ *en métricas donde un menor valor indica mejora).*
+
+### __6. Verificación funcional__
+
 Se comprobó con aserción/comparación directa que la cadena devuelta por la versión optimizada es idéntica a la de la versión original.
+
+
+
