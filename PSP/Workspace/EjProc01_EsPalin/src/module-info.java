@@ -4,5 +4,5 @@
 /**
  * 
  */
-module EjProc01_EsPalin {
+module EjProcEx_String {
 }

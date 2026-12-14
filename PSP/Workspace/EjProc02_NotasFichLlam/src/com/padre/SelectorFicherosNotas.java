@@ -28,7 +28,13 @@ public class SelectorFicherosNotas {
 				pb.directory(directorio);
 				Process p = pb.start();
 				// esperamos el codigo de salida
-				int salida = p.waitFor();
+				int salida = p.waitFor();/*Aclaración importante, waitFor espera a que el proceso termine
+				pero en si, no obtiene el codigo de salida, se hac implicitamente pero waitfor solo espera
+				igualmente, se recomienda que en esto ejercicios de procesos, el proceso hijo no se explaye tanto en 
+				los prints, sino que sea mas solo de uso para las salidas de valor, como el proceso hijo guarda
+				los prints en buffer, si tiene demasiados, habrá un momento en el que todo eso pete y nos vayamos
+				a la mierda man, por eso hay que tener un explicito cuidado en esto.
+				en resumen, si utilizas waitFor, que el hijo no tenga tantos prints*/
 				// verificación de salida
 				switch (salida) {
 				// Caso de que no sea un entero
@@ -42,16 +48,26 @@ public class SelectorFicherosNotas {
 					System.out.println(
 							"Alguna de las notas dentro del fichero es negativa, mano que te pasa?, como vas a poner notas negativas a tus estudiantes?!.");
 					break;
+				case 256 - 4:
+					System.out.println(
+							"Se esperaban dos argumentos mano, que onda");
+					break;
 				case 0:
 					System.out.println("Todo bien mano.");
 					break;
 				default:
 					System.out.println("QUÈ?!!!\nESTE ERROR NO DEBERÍA PASAR");
 				}
-				InputStream is = p.getInputStream();
-				sc = new Scanner(is);
-				String impresion = sc.nextLine();
-				System.out.println(impresion);
+				Scanner scannerSalida = new Scanner(p.getInputStream());
+				Scanner scannerError = new Scanner(p.getErrorStream());
+
+				while (scannerSalida.hasNextLine()) {
+				    System.out.println(scannerSalida.nextLine());
+				}
+
+				while (scannerError.hasNextLine()) {
+				    System.err.println(scannerError.nextLine());
+				}
 			}
 		}
 		sc.close();

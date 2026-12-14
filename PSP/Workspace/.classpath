@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="EjProc01_EsPalin/src"/>
+	<classpathentry kind="src" path="EjProc01_EsPalinLlam/src"/>
+	<classpathentry kind="src" path="EjProc02_IntNumFich/src"/>
+	<classpathentry kind="src" path="EjProc02_IntNumFichLlam/src"/>
+	<classpathentry kind="src" path="EjProc02_NotasFich/src"/>
+	<classpathentry kind="src" path="EjProc02_NotasFichLlam/src"/>
+	<classpathentry kind="output" path="EjProc01_EsPalin/bin"/>
+</classpath>
