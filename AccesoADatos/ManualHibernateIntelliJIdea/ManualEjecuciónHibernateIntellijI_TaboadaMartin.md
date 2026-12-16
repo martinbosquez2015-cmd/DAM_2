@@ -316,7 +316,7 @@ import com.classicmodels.entity.*;
 import org.hibernate.Session;
 
 //El objeto encargado de crear las sesiones
-import org.hibernate.SessionFactory;
+import org.hibernate.SessionFactory;   
 
 //Indica a Hibernate que clase de entidades debe de conocer
 import org.hibernate.boot.MetadataSources;
@@ -339,7 +339,7 @@ public class Main {
                 new StandardServiceRegistryBuilder()
                         .loadProperties("hibernate.properties")
                         .build();
-
+        System.out.println("ConsultaHibernateEnIntellijIdeaInador versión 1.0");
         try (SessionFactory sessionFactory =
                      new MetadataSources(registry)
                              .addAnnotatedClass(Customers.class)
